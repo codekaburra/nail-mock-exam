@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>美甲筆試模擬題</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans TC',sans-serif;background:#111114;color:#e0e0e0;min-height:100vh;padding:0 0 60px}
+
+header{position:sticky;top:0;z-index:100;background:linear-gradient(180deg,#111114 60%,transparent);padding:20px 20px 28px;text-align:center}
+header h1{font-size:20px;font-weight:700;color:#ccc;letter-spacing:1px;margin-bottom:6px}
+header .subtitle{font-size:13px;color:#666}
+
+/* ── show-answer toggle ── */
+.ans-toggle{position:absolute;top:18px;right:18px;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.ans-toggle-label{font-size:11px;color:#555;font-weight:600;letter-spacing:0.4px;transition:color 0.2s}
+.ans-toggle-track{width:40px;height:22px;border-radius:11px;background:#2a2a35;border:1.5px solid #3a3a45;position:relative;transition:background 0.25s,border-color 0.25s}
+.ans-toggle-thumb{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#555;transition:transform 0.25s,background 0.25s}
+.ans-toggle.on .ans-toggle-track{background:#3a3000;border-color:#c8a000}
+.ans-toggle.on .ans-toggle-thumb{transform:translateX(18px);background:#ffd600}
+.ans-toggle.on .ans-toggle-label{color:#ffd600}
+
+/* ── answer badge shown on right when mode is on ── */
+.ans-badge{display:none;margin-left:auto;padding:3px 11px;border-radius:20px;font-size:12px;font-weight:700;background:#2a2200;border:1.5px solid #c8a000;color:#ffd600;letter-spacing:0.5px;white-space:nowrap;flex-shrink:0}
+body.show-answers .ans-badge{display:inline-block}
+/* opts row needs flex so badge sits to the right */
+.opts-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.progress-bar-wrap{max-width:500px;margin:14px auto 0;background:#222;border-radius:20px;height:8px;overflow:hidden}
+.progress-bar{height:100%;width:0%;background:linear-gradient(90deg,#3a7bd5,#6dd5ed);border-radius:20px;transition:width 0.4s ease}
+.progress-text{font-size:12px;color:#555;margin-top:6px;text-align:center}
+
+.container{max-width:980px;margin:0 auto;padding:0 16px}
+
+.sec-title{font-size:13px;font-weight:700;color:#6dd5ed;background:#1a1e28;border-left:3px solid #3a7bd5;border-radius:0 6px 6px 0;padding:8px 14px;margin:28px 0 12px;letter-spacing:0.5px}
+
+.qblock{margin-bottom:12px;padding:14px 16px;border:1.5px solid #2a2a30;border-radius:10px;background:#1a1a1e;transition:all 0.3s ease}
+.qblock.answered{border-color:#3a7bd5;background:#141824;box-shadow:0 0 12px rgba(58,123,213,0.15)}
+.qblock.correct-block{border-color:#4caf50;background:#141e14;box-shadow:0 0 12px rgba(76,175,80,0.15)}
+.qblock.wrong-block{border-color:#e53935;background:#1e1414;box-shadow:0 0 12px rgba(229,57,53,0.15)}
+
+.qnum{font-size:11px;color:#4a4a55;margin-bottom:4px;font-weight:500}
+.qtext{font-size:14px;color:#c8c8d0;margin-bottom:10px;line-height:1.65}
+
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font-size:13px;padding:7px 16px;border:1.5px solid #333;border-radius:22px;background:#222228;color:#888;cursor:pointer;user-select:none;transition:all 0.2s ease;position:relative;overflow:hidden}
+.opt::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at center,rgba(58,123,213,0.2),transparent);opacity:0;transition:opacity 0.3s}
+.opt:hover{background:#2a2a35;color:#bbb;border-color:#555}
+.opt:active{transform:scale(0.96)}
+
+.opt.sel{background:#1a3a6a;border-color:#60aaff;color:#ffffff;font-weight:700;transform:scale(1.06);box-shadow:0 0 14px rgba(96,170,255,0.3)}
+.opt.sel::before{opacity:1}
+
+.opt.ok{background:#1a3a1a;border-color:#66cc66;color:#aaffaa;font-weight:700;transform:scale(1);box-shadow:0 0 10px rgba(102,204,102,0.25)}
+.opt.err{background:#3a1a1a;border-color:#ff5555;color:#ffaaaa;font-weight:700;transform:scale(1);box-shadow:0 0 10px rgba(255,85,85,0.25)}
+.opt.missed{border-color:#66cc66;color:#66cc66;background:transparent;animation:pulse-correct 1.5s ease infinite}
+
+@keyframes pulse-correct{0%,100%{box-shadow:0 0 0 rgba(102,204,102,0)}50%{box-shadow:0 0 12px rgba(102,204,102,0.3)}}
+
+.submit-area{margin:32px 0 16px;text-align:center}
+.submit-btn{padding:13px 48px;font-size:16px;font-weight:700;border:1.5px solid #3a7bd5;border-radius:10px;background:linear-gradient(135deg,#1a2a4a,#1a3a6a);color:#8ec5fc;cursor:pointer;transition:all 0.2s;letter-spacing:1px}
+.submit-btn:hover{background:linear-gradient(135deg,#1a3a6a,#2a4a8a);color:#fff;box-shadow:0 0 20px rgba(58,123,213,0.3);transform:translateY(-1px)}
+.submit-btn:active{transform:scale(0.97)}
+.submit-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;box-shadow:none}
+
+.scorebox{display:none;margin:24px auto;padding:32px;border-radius:14px;text-align:center;max-width:400px;position:relative;overflow:hidden}
+.scorebox.pass{background:linear-gradient(135deg,#0a2a0a,#1a4a1a);border:1.5px solid #4caf50}
+.scorebox.fail{background:linear-gradient(135deg,#2a0a0a,#4a1a1a);border:1.5px solid #e53935}
+.score-emoji{font-size:48px;margin-bottom:8px}
+.score-num{font-size:52px;font-weight:700;color:#e0e0e0}
+.score-label{font-size:15px;color:#888;margin-top:8px}
+.score-detail{font-size:13px;color:#555;margin-top:12px}
+
+.reset-btn{display:none;margin:16px auto;padding:10px 32px;font-size:14px;border:1px solid #444;border-radius:8px;background:#222;color:#aaa;cursor:pointer}
+.reset-btn:hover{background:#333;color:#fff}
+
+.scroll-top{display:none;position:fixed;bottom:20px;right:20px;width:44px;height:44px;border-radius:50%;background:#2a2a35;border:1px solid #444;color:#aaa;font-size:20px;cursor:pointer;z-index:99;align-items:center;justify-content:center}
+.scroll-top:hover{background:#3a3a45;color:#fff}
+
+footer{text-align:center;padding:40px 0 20px;font-size:11px;color:#333}
+
+/* ── sticky-diagram layout ── */
+.sec-with-img{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start;margin-bottom:12px}
+.sticky-img-col{position:sticky;top:90px;z-index:10}
+.sticky-img-col .ref-img-wrap{margin:0}
+.questions-col{min-width:0}
+
+.multi-img-wrap{display:flex;flex-direction:column;gap:10px}
+.flow-img{max-width:600px;margin:0 0 16px}
+
+/* fallback: no sticky image, plain block */
+.ref-img-wrap{margin:0 0 16px;border:1px solid #2a2a38;border-radius:10px;overflow:hidden;background:#111}
+.ref-img-wrap img{width:100%;display:block;border-radius:10px}
+.ref-img-label{font-size:11px;color:#555;text-align:center;padding:6px 0 8px;background:#111}
+
+/* mobile: image sticks to top as a banner */
+@media(max-width:700px){
+  .sec-with-img{display:block}
+  .sticky-img-col{position:sticky;top:88px;z-index:10;margin-bottom:10px}
+  .sticky-img-col .ref-img-wrap{border-radius:8px;max-height:180px;overflow:hidden}
+  .sticky-img-col .ref-img-wrap img{object-fit:cover;object-position:top;max-height:170px}
+}
+
+/* ── passage / cloze block ── */
+.passage-block{position:relative;background:#13172a;border:1px solid #2a3460;border-radius:10px;padding:18px 16px 14px;margin:0 0 14px;line-height:2;font-size:14px;color:#9aa0b8}
+.passage-block .passage-tag{position:absolute;top:-10px;left:14px;font-size:10px;font-weight:700;color:#3a7bd5;background:#13172a;padding:0 8px;letter-spacing:0.8px;border:1px solid #2a3460;border-radius:4px}
+.passage-blank{display:inline-block;color:#6dd5ed;font-weight:700;background:rgba(58,123,213,0.15);border:1px solid rgba(58,123,213,0.35);border-radius:5px;padding:0 5px;margin:0 1px}
+
+/* ── flowchart ── */
+.flowchart-wrap{margin:0 0 14px}
+.flowchart-label{font-size:11px;font-weight:700;color:#3a7bd5;letter-spacing:0.5px;margin-bottom:8px;padding-left:2px}
+.flowchart{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:14px 16px;background:#13172a;border:1px solid #2a3460;border-radius:10px}
+.fc-step{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;background:#1c2240;border:1.5px solid #3a4470;color:#9aa0b8;white-space:nowrap}
+.fc-step.fc-blank{border-color:#3a7bd5;color:#6dd5ed;background:rgba(58,123,213,0.12)}
+.fc-arrow{color:#444;font-size:18px;line-height:1;flex-shrink:0}
+
+/* ── per-question inline image (left layout) ── */
+.qblock-inner{display:flex;gap:14px;align-items:flex-start}
+.q-inline-img{display:block;width:90px;flex-shrink:0;height:auto;border-radius:6px;background:#fff;padding:4px;}
+.q-content{flex:1;min-width:0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="ans-toggle" id="ansToggle" title="顯示答案模式">
+    <span class="ans-toggle-label">顯示答案</span>
+    <div class="ans-toggle-track"><div class="ans-toggle-thumb"></div></div>
+  </div>
+  <h1>美甲筆試模擬題</h1>
+  <div class="subtitle">筆試模擬題 — 共64題</div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="progress-text" id="progressText">已作答：0 / 64</div>
+</header>
+
+<div class="container" id="quiz"></div>
+
+<div class="container">
+  <div class="submit-area">
+    <button class="submit-btn" id="submitBtn">提交答案</button>
+  </div>
+  <div class="scorebox" id="scorebox">
+    <div class="score-emoji" id="scoreEmoji"></div>
+    <div class="score-num" id="scoreNum"></div>
+    <div class="score-label" id="scoreLabel"></div>
+    <div class="score-detail" id="scoreDetail"></div>
+  </div>
+  <button class="reset-btn" id="resetBtn">重新作答</button>
+</div>
+
+<button class="scroll-top" id="scrollTop" title="回到頂部">↑</button>
+
+<footer>模擬題 — 練習用</footer>
+
+<script>
+var ANSWERS={1:'d',2:'b',3:'c',4:'a',5:'e',6:'e',7:'b',8:'c',9:'a',10:'b',11:'d',12:'a',13:'c',14:'d',15:'a',16:'a',17:'a',18:'e',19:'b',20:'c',21:'d',22:'c',23:'e',24:'c',25:'e',26:'e',27:'a',28:'b',29:'c',30:'e',31:'b',32:'a',33:'b',34:'e',35:'a',36:'a',37:'b',38:'c',39:'a',40:'c',41:'d',42:'e',43:'b',44:'a',45:'a',46:'e',47:'c',48:'b',49:'d',50:'e',51:'c',52:'d',53:'b',54:'a',55:'b',56:'a',57:'c',58:'e',59:'a',60:'a',61:'b',62:'c',63:'a',64:'c'};
+
+var SECTIONS=[
+{title:'有關指甲的構造和作用，請選擇正確的答案。',start:1,end:25,imgs:[{src:'img/nail_structure_side.png',label:'側面圖'},{src:'img/nail_structure_top.png',label:'正面圖'}]},
+{title:'有關指甲的功能，請從下述的a～e之中，選擇正確的答案。',start:26,end:32,
+  passage:'指甲的尖端並沒有〔問題26〕的存在。因此，如果沒有指甲，就無法完全彈回加諸於〔問題27〕腹上的力量。這種由指甲完全承受力量的現象，我們稱之為〔問題28〕。指甲是〔問題29〕的〔問題30〕器官。通過〔問題31〕指尖，提高其〔問題32〕。'},
+{title:'有關指甲和表皮組織，請選擇正確的答案。',start:33,end:35,
+  passage:'指甲是〔問題33〕的角質層特殊分化後，由如雲母狀一般的極薄角質片所堆積而成的構造，並可分3層。其中的指甲片和〔問題34〕是非常薄的角蛋白，並以縱向的方式緊密結合。而〔問題35〕則是最厚的角蛋白，以橫向的方式排列而成。換言之，此3層構造，使得指甲不僅堅硬，並且還具備柔軟性。'},
+{title:'有關指甲的成分，請選擇正確的答案。',start:36,end:38,
+  passage:'指甲的主要成分是〔問題36〕，是一種纖維狀的蛋白質。〔問題36〕是〔問題37〕的集合體。皮膚的角質是屬於軟〔問題36〕。毛髮和指甲是硬〔問題36〕，會根據〔問題37〕中〔問題38〕的含量而有所差異。'},
+{title:'有關指甲顏色的變化，請選擇正確的答案。',start:39,end:42},
+{title:'有關指甲與皮膚的病變和問題，請選擇正確的答案。',start:43,end:47},
+{title:'有關衛生和消毒，請選擇正確的答案。',start:48,end:52,
+  flowchart:{label:'金屬器具（沾有血液時）消毒步驟 — 填入問題49、50、51',steps:['清洗',{blank:'問題49'},{blank:'問題50'},{blank:'問題51'},'保管']}},
+{title:'有關保養指甲的步驟，請選擇正確的答案。',start:53,end:54,
+  flowchart:{label:'保養指甲步驟 — 填入問題53、54',steps:['手指消毒',{blank:'問題53'},'諮詢',{blank:'問題54'},'清潔指甲','上色']}},
+{title:'有關指甲前緣形狀（A～E）的名稱和特徵，請選擇正確的答案。',start:55,end:64,
+  passage:'指甲前緣的形狀在指甲前端和側面都是〔問題60〕形狀的是E，D是將E形的〔問題61〕成圓弧狀。C的指甲前端如同圓周的一部分，呈〔問題62〕，沒有利角。'}
+];
+
+var QS={
+1:{t:'① A是什麼？',o:['a.甲半月','b.甲上皮','c.甲根','d.甲母','e.指甲板']},
+2:{t:'② B是什麼？',o:['a.甲半月','b.甲上皮','c.甲根','d.甲母','e.指甲板']},
+3:{t:'③ C是什麼？',o:['a.指甲側邊','b.負荷點','c.甲上皮角質','d.甲下皮角質','e.側甲廓']},
+4:{t:'④ D是什麼？',o:['a.甲半月','b.甲上皮','c.甲根','d.甲母','e.指甲板']},
+5:{t:'⑤ E是什麼？',o:['a.甲半月','b.甲上皮','c.甲根','d.甲母','e.甲床']},
+6:{t:'⑥ F是什麼？',o:['a.指甲前緣','b.微笑線','c.甲下皮','d.側甲廓','e.指甲板']},
+7:{t:'⑦ G是什麼？',o:['a.指甲前緣','b.微笑線','c.甲下皮','d.側甲廓','e.甲床']},
+8:{t:'⑧ H是什麼？',o:['a.指甲前緣','b.微笑線','c.甲下皮','d.側甲廓','e.甲床']},
+9:{t:'⑨ I是什麼？',o:['a.指甲前緣','b.微笑線','c.甲下皮','d.側甲廓','e.甲床']},
+10:{t:'⑩ J是什麼？',o:['a.指甲前緣','b.負荷點','c.甲上皮角質','d.甲下皮角質','e.側甲廓']},
+11:{t:'⑪ K是什麼？',o:['a.指甲前緣','b.微笑線','c.甲下皮','d.側甲廓','e.甲床']},
+12:{t:'⑫ L是什麼？',o:['a.側線','b.甲下皮','c.甲上皮角質','d.甲下皮角質','e.側甲廓']},
+13:{t:'⑬ N是什麼？',o:['a.甲半月','b.甲上皮','c.甲根','d.甲母','e.指甲板']},
+14:{t:'⑭ O是什麼？',o:['a.側線','b.負荷點','c.甲上皮角質','d.甲下皮角質','e.側甲廓']},
+15:{t:'⑮ 形成指甲的是哪個部分？',o:['a.A','b.B','c.C','d.D','e.E']},
+16:{t:'⑯ 俗稱「指甲板」的部分是哪個部分？',o:['a.F','b.G','c.H','d.I','e.J']},
+17:{t:'⑰ 被指甲左右接觸的皮膚所覆蓋的部分是哪個部分？',o:['a.K','b.L','c.N','d.O','e.A']},
+18:{t:'⑱ 上方有指甲覆蓋的部分是哪個部分？',o:['a.A','b.B','c.C','d.D','e.E']},
+19:{t:'⑲ 不讓指甲與甲床分開的帶狀部分是哪一個？',o:['a.F','b.G','c.H','d.I','e.J']},
+20:{t:'⑳ 在指甲下方，避免細菌和其他異物侵入的皮膚是哪個部分？',o:['a.F','b.G','c.H','d.I','e.J']},
+21:{t:'㉑ 指甲從甲床分離的部分是哪個部分？',o:['a.F','b.G','c.H','d.I','e.J']},
+22:{t:'㉒ 指甲由幾層所構成？',o:['a.1層','b.2層','c.3層','d.4層','e.5層']},
+23:{t:'㉓ 甲半月是什麼顏色？',o:['a.淡粉紅色','b.深粉紅色','c.米色','d.無色','e.乳白色']},
+24:{t:'㉔ 指甲平均一天的成長速度是多少？',o:['a.3mm','b.1mm','c.0.1mm','d.0.03mm','e.0.01mm']},
+25:{t:'㉕ 以下哪個不屬於皮膚的附屬器官？',o:['a.汗腺','b.皮脂腺','c.毛髮','d.指甲','e.骨頭']},
+26:{t:'㉖ 指甲的尖端並沒有〔問題26〕的存在。',o:['a.指','b.指甲壓力','c.血管','d.神經','e.骨頭']},
+27:{t:'㉗ 因此，如果沒有指甲，就無法完全彈回加諸於〔問題27〕腹上的力量。',o:['a.指','b.指甲壓力','c.血管','d.神經','e.骨頭']},
+28:{t:'㉘ 這種由指甲完全承受力量的現象，我們稱之為〔問題28〕。',o:['a.指','b.指甲壓力','c.血管','d.神經','e.骨頭']},
+29:{t:'㉙ 指甲是〔問題29〕的〔問題30〕器官。（填問題29）',o:['a.功能','b.保護','c.皮膚','d.末梢','e.附屬']},
+30:{t:'㉚ 指甲是〔問題29〕的〔問題30〕器官。（填問題30）',o:['a.功能','b.保護','c.皮膚','d.末梢','e.附屬']},
+31:{t:'㉛ 通過〔問題31〕指尖，提高其〔問題32〕。（填問題31）',o:['a.功能','b.保護','c.皮膚','d.末梢','e.附屬']},
+32:{t:'㉜ 通過〔問題31〕指尖，提高其〔問題32〕。（填問題32）',o:['a.功能','b.保護','c.皮膚','d.末梢','e.附屬']},
+33:{t:'㉝ 指甲是〔問題33〕的角質層特殊分化後，由如雲母狀一般的極薄角質片所堆積而成的構造。',o:['a.中層指甲','b.表皮','c.真皮','d.指甲片','e.底層指甲']},
+34:{t:'㉞ 其中的指甲片和〔問題34〕是非常薄的角蛋白，並以縱向的方式緊密結合。',o:['a.中層指甲','b.表皮','c.真皮','d.指甲片','e.底層指甲']},
+35:{t:'㉟ 而〔問題35〕則是最厚的角蛋白，以橫向的方式排列而成。',o:['a.中層指甲','b.表皮','c.真皮','d.指甲片','e.底層指甲']},
+36:{t:'㊱ 指甲的主要成分是〔問題36〕，是一種纖維狀的蛋白質。',o:['a.角蛋白','b.胺基酸','c.硫磺','d.彈力蛋白','e.膠原蛋白']},
+37:{t:'㊲ 〔問題36〕是〔問題37〕的集合體。',o:['a.角蛋白','b.胺基酸','c.硫磺','d.彈力蛋白','e.膠原蛋白']},
+38:{t:'㊳ 會根據〔問題37〕中〔問題38〕的含量而有所差異。',o:['a.角蛋白','b.胺基酸','c.硫磺','d.彈力蛋白','e.膠原蛋白']},
+39:{t:'㊴ 由於藥物影響或甲下出血會使指甲變成何種顏色？',o:['a.黑褐色','b.綠色','c.黃白色','d.青白色','e.白斑']},
+40:{t:'㊵ 由於甲床分離症和指甲白癬症，會使得指甲變成何種顏色？',o:['a.白斑','b.綠色','c.黃白色','d.青白色','e.黑褐色']},
+41:{t:'㊶ 由於貧血症和血液循環不良會使得指甲變成何種顏色？',o:['a.白斑','b.綠色','c.黃白色','d.青白色','e.黑褐色']},
+42:{t:'㊷ 由於綠膿桿菌感染，會使得指甲變成何種顏色？',o:['a.白濁','b.青紫色','c.黑褐色','d.紅色','e.綠色']},
+43:{t:'㊸ 因外部刺激所引起的皮膚發炎症狀等，可分為刺激性和過敏性的是哪種皮膚疾病？',o:['a.濕疹','b.接觸性皮炎','c.乾癬','d.細菌性甲溝炎','e.白癬']},
+44:{t:'㊹ 由於甲床分離症和灰指甲，會使得指甲變成何種顏色？',o:['a.黃白色','b.綠色','c.白斑','d.青白色','e.黑褐色']},
+45:{t:'㊺ 由於貧血症，會使得指甲變成何種顏色？',o:['a.青白色','b.黃白色','c.綠色','d.白斑','e.黑褐色']},
+46:{t:'㊻ 由於綠膿桿菌感染，會使得指甲變成何種顏色？',o:['a.白濁','b.青紫色','c.黑褐色','d.紅色','e.綠色']},
+47:{t:'㊼ 由於肝硬化和慢性腎衰竭，會使得指甲變成何種顏色？',o:['a.黑褐色','b.紅色','c.白濁','d.青紫色','e.綠色']},
+48:{t:'㊽ 有關手指消毒，使用含有消毒專用乙醇等消毒劑的棉花或紗布清除手指的所有表面部分以及手指之間、手指尖的髒污，並讓消毒劑滲透的方式，是哪一種消毒方式？',o:['a.擦拭消毒','b.擦拭清潔消毒','c.清潔消毒','d.浸泡消毒','e.紫外線消毒']},
+49:{t:'㊾ 在消毒專用乙醇中浸泡十分鐘以上。（填問題49）',o:['a.水洗','b.清潔消毒','c.紫外線消毒','d.浸泡消毒','e.乾燥']},
+50:{t:'㊿ 擦乾水分。（填問題50）',o:['a.水洗','b.清潔消毒','c.紫外線消毒','d.浸泡消毒','e.乾燥']},
+51:{t:'51 照射20分鐘以上。（填問題51）',o:['a.水洗','b.清潔消毒','c.紫外線消毒','d.浸泡消毒','e.乾燥']},
+52:{t:'52 在消毒毛巾類等時使用，也含在家族專用漂白劑裡的消毒劑是哪一種？',o:['a.陽性肥皂','b.兩性表面活性劑','c.乙醇','d.次氯酸鈉','e.雙氯苯雙胍己烷葡萄糖酸鹽']},
+53:{t:'53 有關保養指甲的步驟：手指消毒→〔53〕→諮詢→〔54〕→清潔指甲→上色。〔問題53〕中，應該填入什麼？',o:['a.修整甲形','b.卸除指甲油','c.粗拋甲面','d.清洗','e.指甲藝術']},
+54:{t:'54 〔問題54〕中，應該填入什麼？',o:['a.修整甲形','b.卸除指甲油','c.粗拋甲面','d.清洗','e.指甲藝術']},
+55:{t:'55 是什麼形狀？',o:['a.方形','b.尖形','c.方圓形','d.圓形','e.橢圓形'],img:'img/nail_shape_a.png'},
+56:{t:'56 是什麼形狀？',o:['a.橢圓形','b.圓形','c.方形','d.方圓形','e.尖形'],img:'img/nail_shape_b.png'},
+57:{t:'57 是什麼形狀？',o:['a.橢圓形','b.方形','c.圓形','d.尖形','e.方圓形'],img:'img/nail_shape_c.png'},
+58:{t:'58 是什麼形狀？',o:['a.方形','b.圓形','c.尖形','d.橢圓形','e.方圓形'],img:'img/nail_shape_d.png'},
+59:{t:'59 是什麼形狀？',o:['a.方形','b.橢圓形','c.圓形','d.尖形','e.方圓形'],img:'img/nail_shape_e.png'},
+60:{t:'60 指甲前緣的形狀在指甲前端和側面都是〔問題60〕形狀的是E。',o:['a.直線','b.轉角處','c.圓弧狀','d.尖形','e.中央']},
+61:{t:'61 D是將E形的〔問題61〕成圓弧狀。',o:['a.直線','b.轉角處','c.圓弧狀','d.尖形','e.中央']},
+62:{t:'62 C的指甲前端如同圓周的一部分，呈〔問題62〕，沒有利角。',o:['a.直線','b.轉角處','c.圓弧狀','d.尖形','e.中央']},
+63:{t:'63 修剪圓形甲形時的基本步驟是哪一個？',o:['a.C→B→A','b.B→A→C','c.B→C→A','d.C→A→B','e.A→B→C'],img:'img/q63.png'},
+64:{t:'64 適合修剪真甲的工具是哪一個？',o:['a.三用銼條','b.海綿銼條','c.真甲銼條','d.可洗銼條','e.塊狀銼條']}
+};
+
+var selected={};
+var submitted=false;
+var answeredCount=0;
+
+function updateProgress(){
+  var pct=Math.round(answeredCount/64*100);
+  document.getElementById('progressBar').style.width=pct+'%';
+  document.getElementById('progressText').textContent='已作答：'+answeredCount+' / 64';
+}
+
+function selectOpt(qNum,val,btn){
+  if(submitted) return;
+  var wasAnswered=!!selected[qNum];
+  var btns=document.querySelectorAll('.opt[data-q="'+qNum+'"]');
+  for(var i=0;i<btns.length;i++) btns[i].classList.remove('sel');
+  btn.classList.add('sel');
+  if(!wasAnswered){answeredCount++;updateProgress();}
+  selected[qNum]=val;
+  document.getElementById('q'+qNum).classList.add('answered');
+}
+
+function makeImgWrap(sec){
+  // multiple images stacked
+  if(sec.imgs){
+    var outer=document.createElement('div');
+    outer.className='multi-img-wrap';
+    for(var k=0;k<sec.imgs.length;k++){
+      var item=sec.imgs[k];
+      var wrap=document.createElement('div');
+      wrap.className='ref-img-wrap';
+      var img=document.createElement('img');
+      img.src=item.src;
+      img.alt=item.label||'';
+      wrap.appendChild(img);
+      if(item.label){
+        var lbl=document.createElement('div');
+        lbl.className='ref-img-label';
+        lbl.textContent=item.label;
+        wrap.appendChild(lbl);
+      }
+      outer.appendChild(wrap);
+    }
+    return outer;
+  }
+  // single image
+  var imgWrap=document.createElement('div');
+  imgWrap.className='ref-img-wrap';
+  var img=document.createElement('img');
+  img.src=sec.img;
+  img.alt=sec.imgLabel||'';
+  imgWrap.appendChild(img);
+  if(sec.imgLabel){
+    var lbl=document.createElement('div');
+    lbl.className='ref-img-label';
+    lbl.textContent=sec.imgLabel;
+    imgWrap.appendChild(lbl);
+  }
+  return imgWrap;
+}
+
+function buildQuiz(){
+  var container=document.getElementById('quiz');
+  for(var s=0;s<SECTIONS.length;s++){
+    var sec=SECTIONS[s];
+
+    // section title (always full-width)
+    var stDiv=document.createElement('div');
+    stDiv.className='sec-title';
+    stDiv.textContent=sec.title;
+    container.appendChild(stDiv);
+
+    if(sec.img||sec.imgs){
+      // two-column sticky layout: image | questions
+      var row=document.createElement('div');
+      row.className='sec-with-img';
+
+      var imgCol=document.createElement('div');
+      imgCol.className='sticky-img-col';
+      imgCol.appendChild(makeImgWrap(sec));
+
+      var qCol=document.createElement('div');
+      qCol.className='questions-col';
+
+      for(var i=sec.start;i<=sec.end;i++){
+        qCol.appendChild(buildQBlock(i));
+      }
+
+      row.appendChild(imgCol);
+      row.appendChild(qCol);
+      container.appendChild(row);
+    } else if(sec.passage||sec.flowchart){
+      // passage / flowchart above questions, single column
+      if(sec.passage){
+        var pb=document.createElement('div');
+        pb.className='passage-block';
+        var ptag=document.createElement('span');
+        ptag.className='passage-tag';
+        ptag.textContent='參考段落';
+        pb.appendChild(ptag);
+        // parse blanks like 〔問題XX〕 into highlighted spans
+        var parts=sec.passage.split(/(〔問題\d+〕)/g);
+        for(var p=0;p<parts.length;p++){
+          if(/^〔問題\d+〕$/.test(parts[p])){
+            var sp=document.createElement('span');
+            sp.className='passage-blank';
+            sp.textContent=parts[p];
+            pb.appendChild(sp);
+          } else {
+            pb.appendChild(document.createTextNode(parts[p]));
+          }
+        }
+        container.appendChild(pb);
+      }
+      if(sec.flowchart){
+        var fw=document.createElement('div');
+        fw.className='flowchart-wrap';
+        if(sec.flowchart.label){
+          var flbl=document.createElement('div');
+          flbl.className='flowchart-label';
+          flbl.textContent=sec.flowchart.label;
+          fw.appendChild(flbl);
+        }
+        var fc=document.createElement('div');
+        fc.className='flowchart';
+        for(var p=0;p<sec.flowchart.steps.length;p++){
+          if(p>0){
+            var arr=document.createElement('span');
+            arr.className='fc-arrow';
+            arr.textContent='→';
+            fc.appendChild(arr);
+          }
+          var st=sec.flowchart.steps[p];
+          var fcs=document.createElement('div');
+          if(typeof st==='object'&&st.blank){
+            fcs.className='fc-step fc-blank';
+            fcs.textContent='〔'+st.blank+'〕';
+          } else {
+            fcs.className='fc-step';
+            fcs.textContent=st;
+          }
+          fc.appendChild(fcs);
+        }
+        fw.appendChild(fc);
+        container.appendChild(fw);
+      }
+      for(var i=sec.start;i<=sec.end;i++){
+        container.appendChild(buildQBlock(i));
+      }
+    } else if(sec.flowImg){
+      // flow layout: image above questions, single column
+      var flowWrap=document.createElement('div');
+      flowWrap.className='ref-img-wrap flow-img';
+      var fi=document.createElement('img');
+      fi.src=sec.flowImg;
+      fi.alt=sec.flowImgLabel||'';
+      flowWrap.appendChild(fi);
+      if(sec.flowImgLabel){
+        var fl=document.createElement('div');
+        fl.className='ref-img-label';
+        fl.textContent=sec.flowImgLabel;
+        flowWrap.appendChild(fl);
+      }
+      container.appendChild(flowWrap);
+      for(var i=sec.start;i<=sec.end;i++){
+        container.appendChild(buildQBlock(i));
+      }
+    } else {
+      // normal layout, no image
+      for(var i=sec.start;i<=sec.end;i++){
+        container.appendChild(buildQBlock(i));
+      }
+    }
+  }
+}
+
+function buildQBlock(i){
+  var q=QS[i];
+  var block=document.createElement('div');
+  block.className='qblock';
+  block.id='q'+i;
+  var numDiv=document.createElement('div');
+  numDiv.className='qnum';
+  numDiv.textContent='問題 '+i;
+  var textDiv=document.createElement('div');
+  textDiv.className='qtext';
+  textDiv.textContent=q.t;
+  var optsDiv=document.createElement('div');
+  optsDiv.className='opts';
+  for(var j=0;j<q.o.length;j++){
+    var opt=q.o[j];
+    var btn=document.createElement('button');
+    btn.className='opt';
+    btn.textContent=opt;
+    btn.setAttribute('data-q',i);
+    btn.setAttribute('data-v',opt[0]);
+    (function(qNum,v,b){
+      b.addEventListener('click',function(){selectOpt(qNum,v,b);});
+    })(i,opt[0],btn);
+    optsDiv.appendChild(btn);
+  }
+  // answer badge (visible only in show-answer mode)
+  var badge=document.createElement('span');
+  badge.className='ans-badge';
+  // find the full option text for the correct answer
+  var correctVal=ANSWERS[i];
+  var correctText='';
+  for(var j=0;j<q.o.length;j++){
+    if(q.o[j][0]===correctVal){correctText=q.o[j];break;}
+  }
+  badge.textContent='✓ '+correctText;
+
+  var optsRow=document.createElement('div');
+  optsRow.className='opts-row';
+  optsRow.appendChild(optsDiv);
+  optsRow.appendChild(badge);
+
+  if(q.img){
+    // image left, content right
+    var qi=document.createElement('img');
+    qi.src=q.img;
+    qi.className='q-inline-img';
+    qi.alt='';
+    var content=document.createElement('div');
+    content.className='q-content';
+    content.appendChild(numDiv);
+    content.appendChild(textDiv);
+    content.appendChild(optsRow);
+    var inner=document.createElement('div');
+    inner.className='qblock-inner';
+    inner.appendChild(qi);
+    inner.appendChild(content);
+    block.appendChild(inner);
+  } else {
+    block.appendChild(numDiv);
+    block.appendChild(textDiv);
+    block.appendChild(optsRow);
+  }
+  return block;
+}
+
+document.getElementById('submitBtn').addEventListener('click',function(){
+  if(submitted) return;
+  var unanswered=[];
+  for(var i=1;i<=64;i++) if(!selected[i]) unanswered.push(i);
+  if(unanswered.length>0){
+    if(!confirm('還有 '+unanswered.length+' 題未作答。\n確定要提交嗎？')) return;
+  }
+  submitted=true;
+  this.disabled=true;
+  this.textContent='已提交';
+  var correct=0;
+  var wrongList=[];
+  for(var i=1;i<=64;i++){
+    var ans=ANSWERS[i];
+    var userAns=selected[i];
+    var block=document.getElementById('q'+i);
+    block.classList.remove('answered');
+    var btns=document.querySelectorAll('.opt[data-q="'+i+'"]');
+    for(var j=0;j<btns.length;j++){
+      btns[j].style.cursor='default';
+      var v=btns[j].getAttribute('data-v');
+      if(v===ans){
+        btns[j].classList.remove('sel');
+        btns[j].classList.add('ok');
+      } else if(v===userAns&&userAns!==ans){
+        btns[j].classList.remove('sel');
+        btns[j].classList.add('err');
+      }
+    }
+    if(userAns===ans){
+      correct++;
+      block.classList.add('correct-block');
+    } else {
+      block.classList.add('wrong-block');
+      wrongList.push(i);
+    }
+  }
+  var pct=Math.round(correct/64*100);
+  var pass=pct>=70;
+  var sc=document.getElementById('scorebox');
+  sc.style.display='block';
+  sc.classList.add(pass?'pass':'fail');
+  document.getElementById('scoreEmoji').textContent=pass?'🎉':'💪';
+  document.getElementById('scoreNum').textContent=correct+' / 64';
+  document.getElementById('scoreLabel').textContent='正確率 '+pct+'% — '+(pass?'恭喜通過！':'繼續加油！');
+  if(wrongList.length>0){
+    document.getElementById('scoreDetail').textContent='答錯的題目：'+wrongList.join('、');
+  }
+  document.getElementById('resetBtn').style.display='block';
+  document.getElementById('progressBar').style.width='100%';
+  document.getElementById('progressBar').style.background=pass?'linear-gradient(90deg,#4caf50,#81c784)':'linear-gradient(90deg,#e53935,#ef5350)';
+  document.getElementById('progressText').textContent=pass?'✓ 通過':'✗ 未通過';
+  sc.scrollIntoView({behavior:'smooth',block:'center'});
+});
+
+document.getElementById('resetBtn').addEventListener('click',function(){
+  if(confirm('確定要清除所有答案，重新作答嗎？')){
+    selected={};
+    submitted=false;
+    answeredCount=0;
+    document.getElementById('quiz').innerHTML='';
+    document.getElementById('scorebox').style.display='none';
+    document.getElementById('scorebox').classList.remove('pass','fail');
+    this.style.display='none';
+    var sb=document.getElementById('submitBtn');
+    sb.disabled=false;
+    sb.textContent='提交答案';
+    document.getElementById('progressBar').style.background='linear-gradient(90deg,#3a7bd5,#6dd5ed)';
+    updateProgress();
+    buildQuiz();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+});
+
+var scrollBtn=document.getElementById('scrollTop');
+window.addEventListener('scroll',function(){
+  scrollBtn.style.display=window.scrollY>400?'flex':'none';
+});
+scrollBtn.addEventListener('click',function(){
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+buildQuiz();
+
+// ── show-answer toggle ──
+var ansToggle=document.getElementById('ansToggle');
+var showAnswerMode=false;
+ansToggle.addEventListener('click',function(){
+  showAnswerMode=!showAnswerMode;
+  ansToggle.classList.toggle('on',showAnswerMode);
+  document.body.classList.toggle('show-answers',showAnswerMode);
+});
+</script>
+</body>
+</html>
